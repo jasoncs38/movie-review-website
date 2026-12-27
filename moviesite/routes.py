@@ -112,6 +112,8 @@ def save_picture(form_picture):
 @app.route("/movie/new",methods=['GET','POST'])
 @login_required
 def add_movie():
+    if not current_user.is_admin:
+        abort(403)
     form=AddMovieForm()
     if form.validate_on_submit():
         movie=Movie(title=form.title.data,
