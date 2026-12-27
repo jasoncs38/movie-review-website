@@ -1,17 +1,53 @@
+{% extends "layout.html" %}
+{% block content %}
+  <div class="container-narrow" style="margin: 0 auto;">
+    <section class="card" style="padding: 40px 36px; text-align: center;">
+      <span class="home-eyebrow" style="justify-content: center;">About ScoreVerse</span>
+      <h1 style="font-size: clamp(2rem, 4vw, 2.7rem); font-weight: 800; margin-bottom: 14px;">
+        Honest movie scores from real viewers
+      </h1>
+      <p style="color: var(--text-secondary); font-size: 1.05rem; max-width: 580px; margin: 0 auto 28px; line-height: 1.7;">
+        ScoreVerse is a clean, community-driven movie review platform built for people who love discovering great cinema, tracking their opinions, and reading thoughtful perspectives without noise.
+      </p>
+      <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
+        <a href="{{ url_for('home') }}" class="btn btn-primary btn-pill">Browse Movies</a>
+        {% if not current_user.is_authenticated %}
+          <a href="{{ url_for('register') }}" class="btn btn-secondary btn-pill">Create Free Account</a>
+        {% endif %}
+      </div>
+    </section>
 
-{%extends "layout.html"%}
-{%block content%}
-        <div class="mt-4">
-            <div class="content-section">
-                <h3>About Page</h3>
-                <p class='text-muted'>You can put any information here you'd like.
-                <ul class="list-group">
-                    <li class="list-group-item list-group-item-light">Latest Movies</li>
-                    <li class="list-group-item list-group-item-light">Announcements</li>
-                    <li class="list-group-item list-group-item-light">Calendars</li>
-                    <li class="list-group-item list-group-item-light">etc</li>
-                </ul>
-                </p>
-            </div>
+    <section class="feature-grid" aria-label="Platform features">
+      <div class="feature-card">
+        <div class="feature-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/>
+          </svg>
         </div>
-{%endblock%}
+        <h3>0–10 Precision Ratings</h3>
+        <p>Rate movies with decimal precision and instantly see color-coded community averages at a glance.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+        </div>
+        <h3>One Editable Review</h3>
+        <p>Your thoughts evolve over rewatches. Update or delete your review for any movie anytime.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+        </div>
+        <h3>Public Critic Profiles</h3>
+        <p>Every member gets a clean profile showing their reviews, total count, and average score given.</p>
+      </div>
+    </section>
+  </div>
+{% endblock content %}

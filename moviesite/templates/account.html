@@ -1,66 +1,85 @@
 {% extends "layout.html" %}
-{%block content%}
-        <div class="content-section">
-          <div class="media">
-                <img class="rounded-circle account-img" src="{{image_file}}">
-                <div class="media-body">
-                    <h2 class="account-heading">{{current_user.username}}</h2>
-                    <p class="text-secondary">{{current_user.email}}</p>
-                </div>
-          </div>
-                <form method="post" action="" novalidate enctype="multipart/form-data">
-                        {{ form.hidden_tag()}}
-                        <fieldset class="form-group">
-                        <legend class="border-bottom mb-4">Account Info</legend>
-                        <div class="form-group">
-                                {{ form.username.label(class="form-control-label")}}
-                        
+{% block content %}
+  <div class="container-narrow" style="margin: 0 auto;">
+    <div style="margin-bottom: 24px;">
+      <h1 style="font-size: 1.9rem; font-weight: 800;">Account Settings</h1>
+      <p style="color: var(--text-secondary); margin: 0;">Update your profile details and avatar.</p>
+    </div>
 
-                                {%if form.username.errors%}
-                                {{form.username(class="form-control form-control-lg is-invalid")}}
-                                <div class="invalid-feedback">
-                                {% for error in form.username.errors%}
-                                        <span>{{error}}</span>
-                                {%endfor%}
-
-                                </div>
-                                {%else%}
-                                {{form.username(class="form-control form-control-lg")}}
-                                {%endif%}
-
-
-                        </div>
-                        <div class="form-group">
-                                {{ form.email.label(class="form-control-label")}}
-                                {%if form.email.errors%}
-                                        {{form.email(class="form-control form-control-lg is-invalid")}}
-                                        <div class="invalid-feedback">
-                                        {% for error in form.email.errors%}
-                                                <span>{{error}}</span>
-                                        {%endfor%}
-
-                                        </div>
-                                        {%else%}
-                                        {{form.email(class="form-control form-control-lg")}}
-                                {%endif%}
-                        <div>
-                        <div class="form-group">
-                                {{ form.picture.label()}}
-                                <br>
-                                {{ form.picture(class="form-control-file")}}
-                                <br>
-                                {% if form.picture.errors%}
-                                    {% for error in form.picture.errors%}
-                                    <span class="text-danger">{{error}}</span>
-                                    {%endfor%}
-                                {% endif%}
-                        </div>
-                 </fieldset>
-                   <div class="form-group mt-3">
-                        {{form.submit(class="btn btn-outline-info")}}
-
-                    </div>     
-              
-                </form>
+    <div class="split-grid">
+      <aside class="card profile-sidebar-card">
+        <img class="avatar-lg" id="avatarPreview" src="{{ image_file }}" alt="{{ current_user.username }} profile picture">
+        <div>
+          <h2 style="font-size: 1.35rem; margin-bottom: 4px;">{{ current_user.username }}</h2>
+          <p style="color: var(--text-secondary); font-size: 0.88rem; margin: 0; word-break: break-all;">{{ current_user.email }}</p>
         </div>
-{%endblock content%}
+        {% if current_user.is_admin %}
+          <span class="badge badge-accent">Administrator</span>
+        {% endif %}
+        <hr class="surface-divider" style="width: 100%; margin: 6px 0;">
+        <div style="display: flex; flex-direction: column; gap: 8px; width: 100%;">
+          <a href="{{ url_for('user_profile', username=current_user.username) }}" class="btn btn-secondary btn-sm btn-block">
+            View Public Profile
+          </a>
+          {% if current_user.is_admin %}
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-ghost btn-sm btn-block">
+              Open Admin Dashboard
+            </a>
+          {% endif %}
+        </div>
+      </aside>
+
+      <section class="card">
+        <h2 style="font-size: 1.25rem; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--border-subtle);">
+          Profile Information
+        </h2>
+
+        <form method="post" action="" novalidate enctype="multipart/form-data" class="form-stack">
+          {{ form.hidden_tag() }}
+
+          <div class="form-group">
+            {{ form.username.label(class="form-label") }}
+            {% if form.username.errors %}
+              {{ form.username(class="form-control is-invalid") }}
+              {% for error in form.username.errors %}
+                <span class="form-error">{{ error }}</span>
+              {% endfor %}
+            {% else %}
+              {{ form.username(class="form-control") }}
+            {% endif %}
+          </div>
+
+          <div class="form-group">
+            {{ form.email.label(class="form-label") }}
+            {% if form.email.errors %}
+              {{ form.email(class="form-control is-invalid") }}
+              {% for error in form.email.errors %}
+                <span class="form-error">{{ error }}</span>
+              {% endfor %}
+            {% else %}
+              {{ form.email(class="form-control") }}
+            {% endif %}
+          </div>
+
+          <div class="form-group">
+            {{ form.picture.label(class="form-label") }}
+            <div class="file-upload">
+              {{ form.picture(accept=".jpg,.jpeg,.png", **{"data-preview-target": "avatarPreview"}) }}
+              <span class="form-hint">JPG or PNG. Automatically cropped to a crisp square avatar.</span>
+            </div>
+            {% if form.picture.errors %}
+              {% for error in form.picture.errors %}
+                <span class="form-error">{{ error }}</span>
+              {% endfor %}
+            {% endif %}
+          </div>
+
+          <div class="form-actions">
+            {{ form.submit(class="btn btn-primary btn-pill") }}
+            <a href="{{ url_for('home') }}" class="btn btn-ghost btn-pill">Cancel</a>
+          </div>
+        </form>
+      </section>
+    </div>
+  </div>
+{% endblock content %}

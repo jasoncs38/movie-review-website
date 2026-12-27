@@ -1,96 +1,182 @@
 {% extends "layout.html" %}
 {% block content %}
+  <div class="section-header" style="margin-bottom: 24px;">
+    <div>
+      <h1 style="font-size: 2rem; font-weight: 800; margin-bottom: 4px;">Admin Dashboard</h1>
+      <p style="color: var(--text-secondary); margin: 0;">Manage catalog entries, edit metadata, and moderate titles.</p>
+    </div>
+    <a href="{{ url_for('add_movie') }}" class="btn btn-primary btn-pill">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+        <path d="M12 5v14M5 12h14"/>
+      </svg>
+      Add Movie
+    </a>
+  </div>
 
-                <div class="content-section">
-                    <h2 class="mb-3">🛠️ Admin Dashboard</h2>
-                    <p class="text-muted">
-                        Manage movies, Edit existing ones, or Delete them.
-                    </p>
-                    <div class="mb-4">
-                        <span class="badge bg-primary me-2">
-                            🎬 Movies: {{ movie_count }}
-                        </span>
-                        <span class="badge bg-success me-2">
-                            ⭐ Reviews: {{ review_count }}
-                        </span>
-                        <span class="badge bg-secondary">
-                            👤 Users: {{ user_count }}
-                        </span>
-                    </div>
-                    <a href="{{ url_for('add_movie') }}" class="add-movie-btn"> + Add Movie</a>
-                </div>
-                {% if movies %}
-                    {% for movie in movies %}
-                        <article class="review-card mb-4">
-                            <div class="d-flex">
-                                    <img class="admin-movie-poster" src="{{ url_for('static', filename='posters/' + movie.poster) }}">
-                                <div class="flex-grow-1">
-                                    <h4 class="mb-1">
-                                        <a href="{{ url_for('movie_page', movie_id=movie.id) }}" class="text-decoration-none">
-                                            {{ movie.title }}
-                                        </a>
-                                    </h4>
-                                    <small class="text-muted">{{ movie.release_year }}&middot;{{ movie.genre }}</small>
-                                    <p class="mt-2 mb-3 text-muted">
-                                        {{ movie.description[:120] }}
-                                        {% if movie.description|length > 120 %}
-                                            ...
-                                        {% endif %}
+  <section class="kpi-grid" aria-label="Site metrics">
+    <div class="kpi-card">
+      <div class="kpi-icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="4" width="20" height="16" rx="2"/>
+          <path d="M7 4v16M17 4v16M2 9h5M17 9h5M2 15h5M17 15h5"/>
+        </svg>
+      </div>
+      <div>
+        <div class="kpi-value tabular">{{ movie_count }}</div>
+        <div class="kpi-label">Movies</div>
+      </div>
+    </div>
 
-                                    </p>
-                                    <div class="movie-edit-actions">
-                                        <a href="{{ url_for('edit_movie', movie_id=movie.id) }}"
-                                        class="btn btn-outline-primary btn-sm me-2">
-                                            Edit
-                                        </a>
-                                        <button
-                                            class="btn btn-outline-danger btn-sm" data-bs-toggle="modal"
-                                            data-bs-target="#deleteModal{{ movie.id }}">
-                                            Delete
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        </article>
+    <div class="kpi-card">
+      <div class="kpi-icon kpi-icon--green" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="kpi-value tabular">{{ review_count }}</div>
+        <div class="kpi-label">Reviews</div>
+      </div>
+    </div>
 
-                        <!-- Delete Modal -->
-                        <div class="modal fade" id="deleteModal{{ movie.id }}" tabindex="-1">
-                            <div class="modal-dialog">
-                                <div class="modal-content">
-                                    <div class="modal-header">
-                                        <h5 class="modal-title"> Delete "{{ movie.title }}"?</h5>
-                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                                    </div>
-                                    <div class="modal-body">
-                                        This action cannot be undone.
-                                    </div>
-                                    <div class="modal-footer">
-                                        <button class="btn btn-secondary" data-bs-dismiss="modal">
-                                            Cancel
-                                        </button>
-                                        <form action="{{ url_for('delete_movie', movie_id=movie.id) }}" method="POST">
-                                            <input class="btn btn-danger" type="submit" value="Delete">
-                                        </form>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    {% endfor %}
-                {% else %}
-                <div class="alert alert-info">
-                    No movies have been added yet.
-                </div>
+    <div class="kpi-card">
+      <div class="kpi-icon kpi-icon--blue" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+      </div>
+      <div>
+        <div class="kpi-value tabular">{{ user_count }}</div>
+        <div class="kpi-label">Registered Users</div>
+      </div>
+    </div>
+  </section>
+
+  {% if q %}
+    <div class="search-banner">
+      <span>
+        Filtered by <strong>&ldquo;{{ q }}&rdquo;</strong>
+        ({{ movies.total }} {{ 'match' if movies.total == 1 else 'matches' }})
+      </span>
+      <a href="{{ url_for('admin_dashboard') }}" class="btn btn-ghost btn-sm">Clear filter</a>
+    </div>
+  {% endif %}
+
+  {% if movies.items %}
+    <div class="admin-list">
+      {% for movie in movies.items %}
+        <article class="admin-item">
+          <img
+            class="admin-item-poster"
+            src="{{ url_for('static', filename='posters/' + movie.poster) }}"
+            alt="{{ movie.title }} poster"
+          >
+
+          <div class="admin-item-body">
+            <a class="admin-item-title" href="{{ url_for('movie_page', movie_id=movie.id) }}">
+              {{ movie.title }}
+            </a>
+            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+              <span class="badge badge-accent tabular">{{ movie.release_year }}</span>
+              {% for raw_g in movie.genre.split(',') %}
+                {% set g = raw_g.strip() %}
+                {% if g %}
+                  <span class="badge badge-genre">{{ g }}</span>
                 {% endif %}
-        {%for page_num in movies.iter_pages(left_edge=1,right_edge=1,left_current=1,right_current=1)%}
-            {%if page_num%}
-                {%if movies.page== page_num%}
-                    <a class="btn btn-info mb-4" href="{{url_for('admin_dashboard',page=page_num,q=request.args.get('q',''))}}">{{page_num}}</a>
-                {%else%}
-                    <a class="btn btn-outline-info mb-4" href="{{url_for('admin_dashboard',page=page_num,q=request.args.get('q',''))}}">{{page_num}}</a>
-                {%endif%}
-            {%else%}
-                ...
-            {%endif%}
-        {%endfor%}
+              {% endfor %}
+              <span class="badge badge-muted tabular">
+                {{ movie.reviews|length }} {{ 'review' if movie.reviews|length == 1 else 'reviews' }}
+              </span>
+            </div>
+            <p class="admin-item-desc">{{ movie.description }}</p>
+          </div>
 
+          <div class="admin-item-actions">
+            <a href="{{ url_for('movie_page', movie_id=movie.id) }}" class="btn btn-ghost btn-sm">View</a>
+            <a href="{{ url_for('edit_movie', movie_id=movie.id) }}" class="btn btn-secondary btn-sm">Edit</a>
+            <button
+              class="btn btn-outline-danger btn-sm"
+              type="button"
+              data-modal-open="deleteMovieModal{{ movie.id }}"
+            >Delete</button>
+          </div>
+        </article>
+
+        <div
+          class="modal-backdrop"
+          id="deleteMovieModal{{ movie.id }}"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="deleteMovieTitle{{ movie.id }}"
+          aria-hidden="true"
+        >
+          <div class="modal-dialog">
+            <div class="modal-header">
+              <h3 class="modal-title" id="deleteMovieTitle{{ movie.id }}">Delete &ldquo;{{ movie.title }}&rdquo;?</h3>
+              <button class="alert-close" type="button" data-modal-close aria-label="Close modal">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                  <path d="M18 6 6 18M6 6l12 12"/>
+                </svg>
+              </button>
+            </div>
+            <div class="modal-body">
+              Deleting this movie will also permanently remove all associated reviews ({{ movie.reviews|length }}). This action cannot be undone.
+            </div>
+            <div class="modal-footer">
+              <button class="btn btn-secondary btn-sm" type="button" data-modal-close>Cancel</button>
+              <form action="{{ url_for('delete_movie', movie_id=movie.id) }}" method="POST">
+                <button class="btn btn-danger btn-sm" type="submit">Delete Movie</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    {% if movies.pages > 1 %}
+      <nav class="pagination" aria-label="Admin movie pages">
+        {% if movies.has_prev %}
+          <a class="page-link" href="{{ url_for('admin_dashboard', page=movies.prev_num, q=request.args.get('q', '')) }}" aria-label="Previous page">&larr;</a>
+        {% endif %}
+        {% for page_num in movies.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+          {% if page_num %}
+            <a
+              class="page-link tabular {% if movies.page == page_num %}is-active{% endif %}"
+              href="{{ url_for('admin_dashboard', page=page_num, q=request.args.get('q', '')) }}"
+              {% if movies.page == page_num %}aria-current="page"{% endif %}
+            >{{ page_num }}</a>
+          {% else %}
+            <span class="page-ellipsis">&hellip;</span>
+          {% endif %}
+        {% endfor %}
+        {% if movies.has_next %}
+          <a class="page-link" href="{{ url_for('admin_dashboard', page=movies.next_num, q=request.args.get('q', '')) }}" aria-label="Next page">&rarr;</a>
+        {% endif %}
+      </nav>
+    {% endif %}
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-state-icon" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="4" width="20" height="16" rx="2"/>
+          <path d="M7 4v16M17 4v16"/>
+        </svg>
+      </div>
+      <h3>No movies found</h3>
+      <p>
+        {% if q %}
+          No titles match &ldquo;{{ q }}&rdquo;.
+        {% else %}
+          Start building the catalog by adding your first movie.
+        {% endif %}
+      </p>
+      {% if q %}
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary btn-pill">Reset Filter</a>
+      {% else %}
+        <a href="{{ url_for('add_movie') }}" class="btn btn-primary btn-pill">+ Add First Movie</a>
+      {% endif %}
+    </div>
+  {% endif %}
 {% endblock content %}

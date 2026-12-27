@@ -1,101 +1,129 @@
 {% extends "layout.html" %}
-
 {% block content %}
-<div class="content-section">
-    <form method="POST" action="" enctype="multipart/form-data">
-        {{ form.hidden_tag() }}
+  {% set is_edit = movie is defined and movie %}
+  <div class="container-narrow" style="margin: 0 auto;">
+    <a
+      class="breadcrumb-link"
+      style="margin-bottom: 16px;"
+      href="{{ url_for('admin_dashboard') if is_edit else url_for('home') }}"
+    >
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M19 12H5M12 19l-7-7 7-7"/>
+      </svg>
+      {{ 'Back to Admin Dashboard' if is_edit else 'Back to catalog' }}
+    </a>
 
-        <fieldset class="form-group">
-            {%if legend%}
-            <legend class="border-bottom mb-4">{{legend}}</legend>
-            {%else%}
-              <legend class="border-bottom mb-4">Add Movie</legend>
-            
-            {%endif%}
+    <div style="margin-bottom: 24px;">
+      <h1 style="font-size: 1.9rem; font-weight: 800;">
+        {% if legend %}{{ legend }}{% else %}Add New Movie{% endif %}
+      </h1>
+      <p style="color: var(--text-secondary); margin: 0;">
+        {% if is_edit %}
+          Update details or upload a new poster for &ldquo;{{ movie.title }}&rdquo;.
+        {% else %}
+          Contribute a new title to the ScoreVerse catalog.
+        {% endif %}
+      </p>
+    </div>
 
-            <!-- Title -->
-            <div class="form-group mb-3">
-                {{ form.title.label(class="form-control-label") }}
+    <div class="split-grid split-grid--preview">
+      <section class="card">
+        <form method="POST" action="" enctype="multipart/form-data" class="form-stack" novalidate>
+          {{ form.hidden_tag() }}
 
-                {% if form.title.errors %}
-                    {{ form.title(class="form-control form-control-lg is-invalid") }}
-                    <div class="invalid-feedback">
-                        {% for error in form.title.errors %}
-                            <span>{{ error }}</span>
-                        {% endfor %}
-                    </div>
-                {% else %}
-                    {{ form.title(class="form-control form-control-lg") }}
-                {% endif %}
+          <div class="form-group">
+            {{ form.title.label(class="form-label") }}
+            {% if form.title.errors %}
+              {{ form.title(class="form-control is-invalid", placeholder="e.g. Interstellar") }}
+              {% for error in form.title.errors %}
+                <span class="form-error">{{ error }}</span>
+              {% endfor %}
+            {% else %}
+              {{ form.title(class="form-control", placeholder="e.g. Interstellar") }}
+            {% endif %}
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              {{ form.release_year.label(class="form-label") }}
+              {% if form.release_year.errors %}
+                {{ form.release_year(class="form-control tabular is-invalid", placeholder="2026") }}
+                {% for error in form.release_year.errors %}
+                  <span class="form-error">{{ error }}</span>
+                {% endfor %}
+              {% else %}
+                {{ form.release_year(class="form-control tabular", placeholder="2026") }}
+              {% endif %}
             </div>
 
-            <!-- Release Year -->
-            <div class="form-group mb-3">
-                {{ form.release_year.label(class="form-control-label") }}
-
-                {% if form.release_year.errors %}
-                    {{ form.release_year(class="form-control form-control-lg is-invalid") }}
-                    <div class="invalid-feedback">
-                        {% for error in form.release_year.errors %}
-                            <span>{{ error }}</span>
-                        {% endfor %}
-                    </div>
-                {% else %}
-                    {{ form.release_year(class="form-control form-control-lg") }}
-                {% endif %}
+            <div class="form-group">
+              {{ form.genre.label(class="form-label") }}
+              {% if form.genre.errors %}
+                {{ form.genre(class="form-control is-invalid", placeholder="Action, Sci-Fi, Drama") }}
+                {% for error in form.genre.errors %}
+                  <span class="form-error">{{ error }}</span>
+                {% endfor %}
+              {% else %}
+                {{ form.genre(class="form-control", placeholder="Action, Sci-Fi, Drama") }}
+              {% endif %}
+              <span class="form-hint">Separate multiple genres with commas.</span>
             </div>
+          </div>
 
-            <!-- Genre -->
-            <div class="form-group mb-3">
-                {{ form.genre.label(class="form-control-label") }}
+          <div class="form-group">
+            <label class="form-label" for="{{ form.description.id }}">Synopsis</label>
+            {% if form.description.errors %}
+              {{ form.description(class="form-control is-invalid", rows="5", placeholder="Write a concise plot summary without major spoilers...") }}
+              {% for error in form.description.errors %}
+                <span class="form-error">{{ error }}</span>
+              {% endfor %}
+            {% else %}
+              {{ form.description(class="form-control", rows="5", placeholder="Write a concise plot summary without major spoilers...") }}
+            {% endif %}
+          </div>
 
-                {% if form.genre.errors %}
-                    {{ form.genre(class="form-control form-control-lg is-invalid") }}
-                    <div class="invalid-feedback">
-                        {% for error in form.genre.errors %}
-                            <span>{{ error }}</span>
-                        {% endfor %}
-                    </div>
-                {% else %}
-                    {{ form.genre(class="form-control form-control-lg") }}
-                {% endif %}
+          <div class="form-group">
+            {{ form.poster.label(class="form-label") }}
+            <div class="file-upload">
+              {{ form.poster(accept=".jpg,.jpeg,.png", **{"data-preview-target": "posterPreview"}) }}
+              <span class="form-hint">JPG or PNG. Portrait 2:3 aspect ratio looks best.</span>
             </div>
+            {% if form.poster.errors %}
+              {% for error in form.poster.errors %}
+                <span class="form-error">{{ error }}</span>
+              {% endfor %}
+            {% endif %}
+          </div>
 
-            <!-- Description -->
-            <div class="form-group mb-3">
-                {{ form.description.label(class="form-control-label") }}
+          <div class="form-actions">
+            {% if is_edit %}
+              <button type="submit" class="btn btn-primary btn-pill">Save Changes</button>
+              <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary btn-pill">Cancel</a>
+            {% else %}
+              {{ form.submit(class="btn btn-primary btn-pill") }}
+              <a href="{{ url_for('home') }}" class="btn btn-secondary btn-pill">Cancel</a>
+            {% endif %}
+          </div>
+        </form>
+      </section>
 
-                {% if form.description.errors %}
-                    {{ form.description(class="form-control form-control-lg is-invalid") }}
-                    <div class="invalid-feedback">
-                        {% for error in form.description.errors %}
-                            <span>{{ error }}</span>
-                        {% endfor %}
-                    </div>
-                {% else %}
-                    {{ form.description(class="form-control form-control-lg") }}
-                {% endif %}
-            </div>
-
-            <!-- Poster -->
-            <div class="form-group mb-3">
-                {{ form.poster.label() }}
-                <br>
-                {{ form.poster(class="form-control-file") }}
-
-                {% if form.poster.errors %}
-                    {% for error in form.poster.errors %}
-                        <span class="text-danger">{{ error }}</span><br>
-                    {% endfor %}
-                {% endif %}
-            </div>
-
-        </fieldset>
-
-        <div class="form-group">
-            {{ form.submit(class="btn btn-outline-info") }}
+      <aside class="card card-compact">
+        <p class="form-label" style="margin-bottom: 12px;">Poster Preview</p>
+        <div class="poster-preview-box">
+          <img
+            id="posterPreview"
+            src="{{ url_for('static', filename='posters/' + (movie.poster if is_edit else 'default.jpg')) }}"
+            alt="Movie poster preview"
+          >
         </div>
-
-    </form>
-</div>
+        <p class="form-hint" style="margin: 10px 0 0;">
+          {% if is_edit %}
+            Leave the file input empty to keep the current poster.
+          {% else %}
+            Selecting an image file updates this preview instantly.
+          {% endif %}
+        </p>
+      </aside>
+    </div>
+  </div>
 {% endblock content %}

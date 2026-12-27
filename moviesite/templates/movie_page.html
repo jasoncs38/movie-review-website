@@ -1,126 +1,243 @@
 {% extends "layout.html" %}
+{% block main_class %}site-main--flush-top{% endblock %}
+
+{% block hero %}
+  {% set rev_count = movie.reviews|length %}
+  {% set poster_url = url_for('static', filename='posters/' + movie.poster) %}
+
+  <section class="movie-hero">
+    <div class="movie-hero-backdrop" style="background-image: url('{{ poster_url }}');" aria-hidden="true"></div>
+    <div class="movie-hero-scrim" aria-hidden="true"></div>
+
+    <div class="container">
+      <div class="movie-hero-content">
+        <div class="movie-hero-poster-wrap">
+          <img class="movie-hero-poster" src="{{ poster_url }}" alt="{{ movie.title }} poster">
+        </div>
+
+        <div class="movie-hero-meta">
+          <a class="breadcrumb-link" href="{{ url_for('home') }}">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 12H5M12 19l-7-7 7-7"/>
+            </svg>
+            Back to catalog
+          </a>
+
+          <h1 class="movie-hero-title">{{ movie.title }}</h1>
+
+          <div class="movie-hero-submeta">
+            <span class="badge badge-accent tabular">{{ movie.release_year }}</span>
+            <div class="genre-list">
+              {% for raw_g in movie.genre.split(',') %}
+                {% set g = raw_g.strip() %}
+                {% if g %}
+                  <span class="badge badge-genre">{{ g }}</span>
+                {% endif %}
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="rating-hero">
+            {% if rev_count > 0 %}
+              {% if average_rating >= 8 %}
+                {% set num_cls = 'rating-hero-number--high' %}
+                {% set verdict = 'Critically Acclaimed' %}
+              {% elif average_rating >= 5 %}
+                {% set num_cls = 'rating-hero-number--mid' %}
+                {% set verdict = 'Mixed to Positive' %}
+              {% else %}
+                {% set num_cls = 'rating-hero-number--low' %}
+                {% set verdict = 'Divisive / Low' %}
+              {% endif %}
+              <div class="rating-hero-number {{ num_cls }} tabular">
+                {{ "%.1f"|format(average_rating) }}<small>/10</small>
+              </div>
+              <div class="rating-hero-meta">
+                <span class="rating-hero-label">{{ verdict }}</span>
+                <span class="rating-hero-count tabular">
+                  Based on {{ rev_count }} {{ 'review' if rev_count == 1 else 'reviews' }}
+                </span>
+              </div>
+            {% else %}
+              <div class="rating-hero-number tabular" style="color: var(--text-muted);">&mdash;<small>/10</small></div>
+              <div class="rating-hero-meta">
+                <span class="rating-hero-label">No ratings yet</span>
+                <span class="rating-hero-count">Be the first to review this film</span>
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="movie-hero-synopsis">
+            <h3>Synopsis</h3>
+            <p>{{ movie.description }}</p>
+          </div>
+
+          <div class="movie-hero-actions">
+            {% if existing_review %}
+              <a href="#my-review" class="btn btn-primary btn-pill">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 5v14M5 12l7 7 7-7"/>
+                </svg>
+                Jump to My Review
+              </a>
+              <a href="{{ url_for('write_review', movie_id=movie.id) }}" class="btn btn-secondary btn-pill">
+                Edit My Review
+              </a>
+            {% else %}
+              <a href="{{ url_for('write_review', movie_id=movie.id) }}" class="btn btn-primary btn-pill">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                </svg>
+                Write a Review
+              </a>
+            {% endif %}
+
+            {% if current_user.is_authenticated and current_user.is_admin %}
+              <a href="{{ url_for('edit_movie', movie_id=movie.id) }}" class="btn btn-secondary btn-pill">
+                Edit Movie
+              </a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}
+
 {% block content %}
+  <div class="container-narrow" style="margin: 0 auto;">
+    <div class="section-header">
+      <h2 class="section-title">
+        Community Reviews
+        <span class="badge badge-muted tabular">{{ movie.reviews|length }}</span>
+      </h2>
+      {% if not existing_review %}
+        <a href="{{ url_for('write_review', movie_id=movie.id) }}" class="btn btn-outline-accent btn-sm btn-pill">
+          + Add Review
+        </a>
+      {% endif %}
+    </div>
 
-        <div class="content-section">
-                        <!-- Movie header: poster + information -->
-                <div class="movie-header">
-                    <img class="movie-page-poster"src="{{ url_for('static', filename='posters/' + movie.poster) }}">
-                    <div class="movie-info">
-                            <h2 class="account-heading">{{ movie.title }} </h2>
-                            <p>
-                                <strong>{{ movie.release_year }} &middot; {{ movie.genre }}</strong>
-                            </p>
-                            {% if average_rating %}
-                                <p>
-                                    <strong>Average Rating:</strong>
-                                    {% if average_rating >= 8 %}
-                                        ⭐<span class="badge bg-success">{{ "%.1f"|format(average_rating) }}/10</span>
-                                    {% elif average_rating >= 5 %}
-                                        ⭐<span class="badge bg-warning text-dark">{{ "%.1f"|format(average_rating) }}/10</span>
-                                    {% else %}
-                                        ⭐<span class="badge bg-danger">{{ "%.1f"|format(average_rating) }}/10</span>
-                                    {% endif %}
-                                </p>
-                            {% else %}
-                                <p><strong class="badge bg-secondary">No ratings yet</strong></p>
-                            {% endif %}
-                            {% if existing_review %}
-                                <a href="#my-review" class="write-review-btn">
-                                    View My Review
-                                </a>
-                            {% else %}
-                                <a href="{{ url_for('write_review', movie_id=movie.id) }}" class="write-review-btn">
-                                    Write Review
-                                </a>
-                            {% endif %}
-                    </div>
+    {% if reviews.items %}
+      <div class="reviews-list">
+        {% for review in reviews.items %}
+          {% set is_mine = current_user.is_authenticated and review.author == current_user %}
+          {% if review.rating >= 8 %}
+            {% set r_cls = 'badge-score-high' %}
+          {% elif review.rating >= 5 %}
+            {% set r_cls = 'badge-score-mid' %}
+          {% else %}
+            {% set r_cls = 'badge-score-low' %}
+          {% endif %}
+
+          <article class="review-card {% if is_mine %}is-mine{% endif %}" {% if is_mine %}id="my-review"{% endif %}>
+            <div class="review-header">
+              <div class="review-author">
+                <img
+                  class="review-avatar"
+                  src="{{ url_for('static', filename='profile_pics/' + review.author.image_file) }}"
+                  alt="{{ review.author.username }}"
+                >
+                <div>
+                  <a class="review-author-name" href="{{ url_for('user_profile', username=review.author.username) }}">
+                    {{ review.author.username }}
+                    {% if is_mine %}
+                      <span class="badge badge-accent">Your Review</span>
+                    {% endif %}
+                  </a>
+                  <time class="review-date tabular">{{ review.date_posted.strftime('%b %d, %Y') }}</time>
                 </div>
-                <!-- Description below -->
-                <div class="movie-description">
-                    <h4>Description</h4>
-                    <p class="movie-description-text"> {{ movie.description }}</p>
+              </div>
+
+              <div class="review-right">
+                <span class="badge {{ r_cls }} tabular">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/>
+                  </svg>
+                  {{ "%.1f"|format(review.rating) }}/10
+                </span>
+
+                {% if is_mine %}
+                  <a href="{{ url_for('write_review', movie_id=movie.id) }}" class="btn btn-secondary btn-sm">Edit</a>
+                  <button
+                    class="btn btn-outline-danger btn-sm"
+                    type="button"
+                    data-modal-open="deleteReviewModal{{ review.id }}"
+                  >Delete</button>
+                {% endif %}
+              </div>
+            </div>
+
+            <p class="review-body">{{ review.content }}</p>
+          </article>
+
+          {% if is_mine %}
+            <div
+              class="modal-backdrop"
+              id="deleteReviewModal{{ review.id }}"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="deleteReviewTitle{{ review.id }}"
+              aria-hidden="true"
+            >
+              <div class="modal-dialog">
+                <div class="modal-header">
+                  <h3 class="modal-title" id="deleteReviewTitle{{ review.id }}">Delete your review?</h3>
+                  <button class="alert-close" type="button" data-modal-close aria-label="Close modal">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                      <path d="M18 6 6 18M6 6l12 12"/>
+                    </svg>
+                  </button>
                 </div>
+                <div class="modal-body">
+                  This will permanently remove your review for <strong>{{ movie.title }}</strong>. This action cannot be undone.
+                </div>
+                <div class="modal-footer">
+                  <button class="btn btn-secondary btn-sm" type="button" data-modal-close>Cancel</button>
+                  <form action="{{ url_for('delete_review', review_id=review.id) }}" method="POST">
+                    <button class="btn btn-danger btn-sm" type="submit">Delete Review</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+
+      {% if reviews.pages > 1 %}
+        <nav class="pagination" aria-label="Review pages">
+          {% if reviews.has_prev %}
+            <a class="page-link" href="{{ url_for('movie_page', movie_id=movie.id, page=reviews.prev_num) }}" aria-label="Previous page">&larr;</a>
+          {% endif %}
+          {% for page_num in reviews.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+            {% if page_num %}
+              <a
+                class="page-link tabular {% if reviews.page == page_num %}is-active{% endif %}"
+                href="{{ url_for('movie_page', movie_id=movie.id, page=page_num) }}"
+                {% if reviews.page == page_num %}aria-current="page"{% endif %}
+              >{{ page_num }}</a>
+            {% else %}
+              <span class="page-ellipsis">&hellip;</span>
+            {% endif %}
+          {% endfor %}
+          {% if reviews.has_next %}
+            <a class="page-link" href="{{ url_for('movie_page', movie_id=movie.id, page=reviews.next_num) }}" aria-label="Next page">&rarr;</a>
+          {% endif %}
+        </nav>
+      {% endif %}
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-state-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
         </div>
-                    <h1 class="m-3">Reviews &middot; {{ movie.reviews|length }}</h1>
-        <div>
-                {% for review in reviews.items %}
-
-                    <article class="movie-review-card" {% if current_user.is_authenticated and review.author == current_user %} id="my-review"{% endif %}>
-                        <div class="review-header">
-                                <div class="review-user">
-
-                                    <img class="review-profile-pic" src="{{ url_for('static',filename='profile_pics/' + review.author.image_file) }}">
-                                    <div>
-                                        <a href="{{url_for('user_profile',username=review.author.username)}}">{{ review.author.username }}</a>
-                                        {% if review.author == current_user %}
-                                            <span class="badge bg-success ms-2">Your Review</span>
-                                        {% endif %}
-                                        <small class="text-muted d-block">{{ review.date_posted.strftime('%Y-%m-%d') }}</small>
-                                    </div>
-                                </div>
-                                {% if current_user.is_authenticated and review.author == current_user %}
-                                    <div class="review-actions">
-
-                                        <a href="{{ url_for('write_review', movie_id=movie.id) }}"
-                                                class="btn btn-outline-primary btn-sm"> Edit
-                                        </a>
-                                        <button class="btn btn-outline-danger btn-sm" data-bs-toggle="modal"
-                                                    data-bs-target="#deleteModal{{ review.id }}">Delete
-                                        </button>
-
-                                    </div>
-                                {% endif %}
-                        </div>
-                            <div class="review-text-box">
-                                {{ review.content }}
-                                <div class="review-body">
-
-                                    <div class="rating-box">
-
-                                        <span class="rating-label">⭐</span>
-                                        {% if review.rating >= 8 %}
-                                            <span class="badge bg-success">{{ review.rating }}/10</span>
-                                        {% elif review.rating >= 5 %}
-                                            <span class="badge bg-warning text-dark">{{ review.rating }}/10</span>
-                                        {% else %}
-                                            <span class="badge bg-danger">{{ review.rating }}/10</span>
-                                        {% endif %}
-                                    </div>
-                                </div>
-                            </div>
-                    </article>
-                        <!-- Delete Modal -->
-                        <div class="modal fade" id="deleteModal{{ review.id }}" tabindex="-1">
-
-                            <div class="modal-dialog">
-
-                                <div class="modal-content">
-                                    <div class="modal-header">
-                                        <h5 class="modal-title">Delete Review?</h5>
-                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                                    </div>
-                                    <div class="modal-footer">
-                                            <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                                            <form action="{{ url_for('delete_review',review_id=review.id) }}" method="POST">
-                                                <input class="btn btn-danger" type="submit" value="Delete">
-                                            </form>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                {% endfor %}
-
-        </div>
-        {%for page_num in reviews.iter_pages(left_edge=1,right_edge=1,left_current=1,right_current=1)%}
-            {%if page_num%}
-                {%if reviews.page== page_num%}
-                    <a class="btn btn-info mb-4" href="{{url_for('movie_page',movie_id=movie.id,page=page_num)}}">{{page_num}}</a>
-                {%else%}
-                    <a class="btn btn-outline-info mb-4" href="{{url_for('movie_page',movie_id=movie.id,page=page_num)}}">{{page_num}}</a>
-                {%endif%}
-            {%else%}
-                ...
-            {%endif%}
-        {%endfor%}
-
+        <h3>No reviews yet</h3>
+        <p>Start the conversation by sharing what you thought of {{ movie.title }}.</p>
+        <a href="{{ url_for('write_review', movie_id=movie.id) }}" class="btn btn-primary btn-pill">
+          Write the First Review
+        </a>
+      </div>
+    {% endif %}
+  </div>
 {% endblock content %}

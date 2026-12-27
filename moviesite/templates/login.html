@@ -1,60 +1,53 @@
 {% extends "layout.html" %}
-{%block content%}
-        <div class="content-section">
-            <form method="post" action="" novalidate>
-                {{ form.hidden_tag()}}
-                <fieldset class="form-group">
-                    <legend class="border-bottom mb-4">Login</legend>
-                    
-                    <div class="form-group">
-                        {{ form.email.label(class="form-control-label")}}
-                        {%if form.email.errors%}
-                           {{form.email(class="form-control form-control-lg is-invalid")}}
-                        <div class="invalid-feedback">
-                            {% for error in form.email.errors%}
-                                <span>{{error}}</span>
-                            {%endfor%}
+{% block content %}
+  <div class="auth-wrap">
+    <div class="auth-header">
+      <h1>Welcome back</h1>
+      <p>Sign in to rate films and manage your reviews.</p>
+    </div>
 
-                        </div>
-                        {%else%}
-                             {{form.email(class="form-control form-control-lg")}}
-                        {%endif%}
+    <div class="card">
+      <form method="post" action="" novalidate class="form-stack">
+        {{ form.hidden_tag() }}
 
-                    </div>
-                    <div class="form-group">
-                        {{ form.password.label(class="form-control-label")}}
-                        {%if form.password.errors%}
-                           {{form.password(class="form-control form-control-lg is-invalid")}}
-                        <div class="invalid-feedback">
-                            {% for error in form.password.errors%}
-                                <span>{{error}}</span>
-                            {%endfor%}
-
-                        </div>
-                        {%else%}
-                             {{form.password(class="form-control form-control-lg")}}
-                        {%endif%}
-
-                    </div>
-                    <div class="form-check">
-                        {{form.remember(class="form-check-input")}}
-                        {{form.remember.label(class="form-check-label")}}
-                    </div>  
-                   
-                </fieldset>
-                    <div class="form-group mt-3">
-                        {{form.submit(class="btn btn-outline-info")}}
-                   </div>       
-                   <small class="text-muted ml-2">
-                      <a href="{{url_for('reset_request')}}">Forgot Password?</a>
-                   </small>
-       
-            </form>
-
+        <div class="form-group">
+          {{ form.email.label(class="form-label") }}
+          {% if form.email.errors %}
+            {{ form.email(class="form-control is-invalid", placeholder="you@example.com", autocomplete="email") }}
+            {% for error in form.email.errors %}
+              <span class="form-error">{{ error }}</span>
+            {% endfor %}
+          {% else %}
+            {{ form.email(class="form-control", placeholder="you@example.com", autocomplete="email") }}
+          {% endif %}
         </div>
-        <div class="border-top pt-3">
-            <small class="text-muted">
-                Don't Have An Account? <a class="ml-2" href="{{url_for('register')}}">Sign Up Now</a>
-            </small>
+
+        <div class="form-group">
+          {{ form.password.label(class="form-label") }}
+          {% if form.password.errors %}
+            {{ form.password(class="form-control is-invalid", placeholder="Enter your password", autocomplete="current-password") }}
+            {% for error in form.password.errors %}
+              <span class="form-error">{{ error }}</span>
+            {% endfor %}
+          {% else %}
+            {{ form.password(class="form-control", placeholder="Enter your password", autocomplete="current-password") }}
+          {% endif %}
         </div>
-{%endblock content%}
+
+        <div class="auth-row-between">
+          <label class="form-check">
+            {{ form.remember() }}
+            <span>{{ form.remember.label.text }}</span>
+          </label>
+          <a href="{{ url_for('reset_request') }}" style="font-size: 0.88rem; font-weight: 500;">Forgot password?</a>
+        </div>
+
+        {{ form.submit(class="btn btn-primary btn-lg btn-pill btn-block") }}
+      </form>
+    </div>
+
+    <p class="auth-footer">
+      New to ScoreVerse? <a href="{{ url_for('register') }}" style="font-weight: 600;">Create an account</a>
+    </p>
+  </div>
+{% endblock content %}

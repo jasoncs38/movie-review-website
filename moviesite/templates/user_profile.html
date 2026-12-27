@@ -1,81 +1,143 @@
 {% extends "layout.html" %}
 {% block content %}
+  <div class="container-narrow" style="margin: 0 auto;">
+    <section class="profile-header">
+      <img class="avatar-lg" src="{{ image_file }}" alt="{{ user.username }} avatar">
 
-        <div class="content-section text-bottom">
-            <img class="rounded-circle account-img" src="{{ image_file }}">
-            <h2 class="account-heading mt-3">{{ user.username }}</h2>
-
-            <div class="mt-4">
-                {% if average_rating %}
-                    <p class="mb-2">
-                        <strong>Average Rating Given</strong>
-                        {% if average_rating >= 8 %}
-                            ⭐ <span class="badge bg-success">{{ "%.1f"|format(average_rating) }}/10</span>
-                        {% elif average_rating >= 5 %}
-                            ⭐ <span class="badge bg-warning text-dark">{{ "%.1f"|format(average_rating) }}/10</span>
-                        {% else %}
-                            ⭐ <span class="badge bg-danger">{{ "%.1f"|format(average_rating) }}/10</span>
-                        {% endif %}
-                    </p>
-                {% endif %}
-                <p>
-                    <strong>Reviews Written</strong>
-                    <span class="badge bg-secondary">{{ user_reviews.total }}</span>
-                </p>
-            </div>
+      <div class="profile-header-info">
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px;">
+          <h1 style="font-size: 2rem; font-weight: 800; margin: 0;">{{ user.username }}</h1>
+          {% if user.is_admin %}
+            <span class="badge badge-accent">Admin</span>
+          {% endif %}
         </div>
+        <p style="color: var(--text-secondary); margin: 0;">ScoreVerse film reviewer</p>
+      </div>
 
-          <h2 class="mb-4">Reviews &middot;{{ user_reviews.total }}</h2>
-
-            {% if user_reviews %}
-                {% for review in user_reviews.items %}
-                <article class="review-card mb-4">
-                    <div class="review-header">
-                        <div>
-                            <h4 class="mb-1">
-                                <a href="{{ url_for('movie_page',movie_id=review.movie.id) }}" class="text-decoration-none">
-                                    🎬 {{ review.movie.title }}
-                                </a>
-                            </h4>
-                            <small class="text-muted">{{ review.movie.release_year }} &middot;{{ review.movie.genre }}</small>
-                        </div>
-                        <div class="rating-box">
-                            <span class="rating-label">⭐</span>
-                            {% if review.rating >= 8 %}
-                                <span class="badge bg-success">{{ review.rating }}/10</span>
-                            {% elif review.rating >= 5 %}
-                                <span class="badge bg-warning text-dark">{{ review.rating }}/10</span>
-                            {% else %}
-                                <span class="badge bg-danger">{{ review.rating }}/10</span>
-                            {% endif %}
-                        </div>
-                    </div>
-                    <hr class="my-3">
-                    <div class="review-text-box">
-                        {{ review.content }}
-                        <small class="text-muted d-block mt-3">
-                            {{ review.date_posted.strftime('%Y-%m-%d') }}
-                        </small>
-                    </div>
-                </article>
-                {% endfor %}
+      <div class="profile-stats">
+        <div class="stat-pill">
+          <div class="stat-pill-value tabular">{{ user_reviews.total }}</div>
+          <div class="stat-pill-label">{{ 'Review' if user_reviews.total == 1 else 'Reviews' }}</div>
+        </div>
+        <div class="stat-pill">
+          {% if average_rating %}
+            {% if average_rating >= 8 %}
+              {% set avg_color = '#4ade80' %}
+            {% elif average_rating >= 5 %}
+              {% set avg_color = '#fbbf24' %}
             {% else %}
-            <div class="content-section text-below">
-                <h4>No reviews yet.</h4>
+              {% set avg_color = '#fb7185' %}
+            {% endif %}
+            <div class="stat-pill-value tabular" style="color: {{ avg_color }};">
+              {{ "%.1f"|format(average_rating) }}
+            </div>
+          {% else %}
+            <div class="stat-pill-value tabular" style="color: var(--text-muted);">&mdash;</div>
+          {% endif %}
+          <div class="stat-pill-label">Avg Rating Given</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-header">
+      <h2 class="section-title">
+        Reviews
+        <span class="badge badge-muted tabular">{{ user_reviews.total }}</span>
+      </h2>
+      {% if current_user.is_authenticated and current_user.id == user.id %}
+        <a href="{{ url_for('account') }}" class="btn btn-secondary btn-sm btn-pill">Edit Profile</a>
+      {% endif %}
+    </div>
+
+    {% if user_reviews.items %}
+      <div class="reviews-list">
+        {% for review in user_reviews.items %}
+          {% if review.rating >= 8 %}
+            {% set r_cls = 'badge-score-high' %}
+          {% elif review.rating >= 5 %}
+            {% set r_cls = 'badge-score-mid' %}
+          {% else %}
+            {% set r_cls = 'badge-score-low' %}
+          {% endif %}
+
+          <article class="review-card">
+            <div class="review-movie-head">
+              <div class="review-movie-meta">
+                <a href="{{ url_for('movie_page', movie_id=review.movie.id) }}">
+                  <img
+                    class="review-mini-poster"
+                    src="{{ url_for('static', filename='posters/' + review.movie.poster) }}"
+                    alt="{{ review.movie.title }} poster"
+                  >
+                </a>
+                <div>
+                  <a class="review-movie-title" href="{{ url_for('movie_page', movie_id=review.movie.id) }}">
+                    {{ review.movie.title }}
+                  </a>
+                  <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 2px;">
+                    <span class="tabular" style="font-size: 0.82rem; color: var(--text-muted);">{{ review.movie.release_year }}</span>
+                    {% for raw_g in review.movie.genre.split(',')[:2] %}
+                      {% set g = raw_g.strip() %}
+                      {% if g %}
+                        <span class="badge badge-genre">{{ g }}</span>
+                      {% endif %}
+                    {% endfor %}
+                  </div>
+                </div>
+              </div>
+
+              <div class="review-right">
+                <span class="badge {{ r_cls }} tabular">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/>
+                  </svg>
+                  {{ "%.1f"|format(review.rating) }}/10
+                </span>
+              </div>
             </div>
 
+            <p class="review-body">{{ review.content }}</p>
+
+            <div style="margin-top: 12px; display: flex; align-items: center; justify-content: space-between; font-size: 0.8rem; color: var(--text-muted);">
+              <time class="tabular">Posted {{ review.date_posted.strftime('%b %d, %Y') }}</time>
+              <a href="{{ url_for('movie_page', movie_id=review.movie.id) }}" style="font-weight: 600;">View film &rarr;</a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+
+      {% if user_reviews.pages > 1 %}
+        <nav class="pagination" aria-label="User review pages">
+          {% if user_reviews.has_prev %}
+            <a class="page-link" href="{{ url_for('user_profile', username=user.username, page=user_reviews.prev_num) }}" aria-label="Previous page">&larr;</a>
+          {% endif %}
+          {% for page_num in user_reviews.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+            {% if page_num %}
+              <a
+                class="page-link tabular {% if user_reviews.page == page_num %}is-active{% endif %}"
+                href="{{ url_for('user_profile', username=user.username, page=page_num) }}"
+                {% if user_reviews.page == page_num %}aria-current="page"{% endif %}
+              >{{ page_num }}</a>
+            {% else %}
+              <span class="page-ellipsis">&hellip;</span>
             {% endif %}
-            {%for page_num in user_reviews.iter_pages(left_edge=1,right_edge=1,left_current=1,right_current=1)%}
-            {%if page_num%}
-                {%if user_reviews.page== page_num%}
-                    <a class="btn btn-info mb-4" href="{{url_for('user_profile',username=user.username,page=page_num)}}">{{page_num}}</a>
-                {%else%}
-                    <a class="btn btn-outline-info mb-4" href="{{url_for('user_profile',username=user.username,page=page_num)}}">{{page_num}}</a>
-                {%endif%}
-            {%else%}
-                ...
-            {%endif%}
-        {%endfor%}
-
-
+          {% endfor %}
+          {% if user_reviews.has_next %}
+            <a class="page-link" href="{{ url_for('user_profile', username=user.username, page=user_reviews.next_num) }}" aria-label="Next page">&rarr;</a>
+          {% endif %}
+        </nav>
+      {% endif %}
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-state-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+          </svg>
+        </div>
+        <h3>No reviews yet</h3>
+        <p>{{ user.username }} hasn&rsquo;t published any movie reviews yet.</p>
+        <a href="{{ url_for('home') }}" class="btn btn-secondary btn-pill">Browse Movies</a>
+      </div>
+    {% endif %}
+  </div>
 {% endblock content %}

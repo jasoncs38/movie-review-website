@@ -1,67 +1,184 @@
 {% extends "layout.html" %}
 {% block content %}
-            {% if movies %}
-                <div class="movie-grid">
-                    {% for movie in movies.items %}
-                        <article class="movie-card">
-                            <img class="movie-poster" src="{{ url_for('static', filename='posters/' + movie.poster) }}">
-                            <div class="movie-info">
-                                    <h3 class="movie-title"> {{ movie.title }} </h3>
-                                    <small class="text-muted"> {{ movie.release_year }} </small>
-                                    <span class="badge bg-secondary rounded-pill genre-badge">{{ movie.genre }}</span>
-                                <div class="movie-rating">
-                                    {% set reviews = movie.reviews %}
-                                        {% if reviews %}
-                                            {% set average = (reviews|sum(attribute='rating')) / (reviews|length) %}
-                                            {% if average >= 8 %}
-                                                ⭐<span class="badge bg-success"> {{ "%.1f"|format(average) }}/10</span>
-                                            {% elif average >= 5 %}
-                                                ⭐<span class="badge bg-warning text-dark">{{ "%.1f"|format(average) }}/10</span>
-                                            {% else %}
-                                                ⭐<span class="badge bg-danger">{{ "%.1f"|format(average) }}/10</span>
-                                            {% endif %}
-                                            <small class="badge bg-steel">
-                                                {{ reviews|length }}
-                                                {% if reviews|length == 1 %}
-                                                    Review
-                                                {% else %}
-                                                    Reviews
-                                                {% endif %}
-                                            </small>
-                                        {% else %}
-                                            <span class="badge bg-steel"> No ratings </span>
-                                        {% endif %}
-                                    </div>
-                                    <p class="movie-summary">
-                                        {{ movie.description[:120] }}
-                                        {% if movie.description|length > 120 %}
-                                            ...
-                                        {% endif %}
-                                    </p>
-                                    <a href="{{ url_for('movie_page',movie_id=movie.id) }}" class="view-movie-btn">
-                                        View Movie →
-                                    </a>
-                                </div>
-                            </article>
-                        {% endfor %}
+  <section class="home-hero">
+    <div>
+      <span class="home-eyebrow">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/>
+        </svg>
+        Community Film Index
+      </span>
+      <h1 class="home-title">Discover films worth talking about</h1>
+      <p class="home-subtitle">
+        Browse community ratings, explore honest reviews, and share your own verdict on every movie.
+      </p>
+    </div>
+    <div class="home-meta">
+      <span class="home-count tabular">
+        {{ movies.total }} {{ 'title' if movies.total == 1 else 'titles' }}
+        {% if search %}matching &ldquo;{{ search }}&rdquo;{% endif %}
+      </span>
+      {% if current_user.is_authenticated and current_user.is_admin %}
+        <a href="{{ url_for('add_movie') }}" class="btn btn-secondary btn-sm btn-pill">
+          + Add Movie
+        </a>
+      {% endif %}
+    </div>
+  </section>
 
-                </div>
+  {% if search %}
+    <div class="search-banner">
+      <span>
+        Showing results for <strong>&ldquo;{{ search }}&rdquo;</strong>
+        ({{ movies.total }} {{ 'result' if movies.total == 1 else 'results' }})
+      </span>
+      <a href="{{ url_for('home') }}" class="btn btn-ghost btn-sm">Clear search</a>
+    </div>
+  {% endif %}
+
+  {% if movies.items %}
+    {# Build unique genre list for current page quick filtering #}
+    {% set ns = namespace(genres=[]) %}
+    {% for movie in movies.items %}
+      {% for raw_g in movie.genre.split(',') %}
+        {% set g = raw_g.strip() %}
+        {% if g and g not in ns.genres %}
+          {% set ns.genres = ns.genres + [g] %}
+        {% endif %}
+      {% endfor %}
+    {% endfor %}
+
+    {% if ns.genres|length > 1 %}
+      <div class="filter-bar" role="group" aria-label="Filter visible movies by genre">
+        <button class="filter-chip is-active" type="button" data-genre-filter="all">All</button>
+        {% for g in ns.genres|sort %}
+          <button class="filter-chip" type="button" data-genre-filter="{{ g }}">{{ g }}</button>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <div class="movie-grid">
+      {% for movie in movies.items %}
+        {% set reviews = movie.reviews %}
+        {% set rev_count = reviews|length %}
+        {% if rev_count > 0 %}
+          {% set average = (reviews|sum(attribute='rating')) / rev_count %}
+          {% if average >= 8 %}
+            {% set score_cls = 'movie-card-score--high' %}
+          {% elif average >= 5 %}
+            {% set score_cls = 'movie-card-score--mid' %}
+          {% else %}
+            {% set score_cls = 'movie-card-score--low' %}
+          {% endif %}
+        {% endif %}
+
+        {% set clean_genres = [] %}
+        {% for rg in movie.genre.split(',') %}
+          {% if rg.strip() %}
+            {% set _ = clean_genres.append(rg.strip()) %}
+          {% endif %}
+        {% endfor %}
+
+        <a
+          class="movie-card"
+          href="{{ url_for('movie_page', movie_id=movie.id) }}"
+          data-movie-genres="{{ clean_genres|join(',') }}"
+        >
+          <div class="movie-card-media">
+            <img
+              class="movie-card-poster"
+              src="{{ url_for('static', filename='posters/' + movie.poster) }}"
+              alt="{{ movie.title }} poster"
+              loading="lazy"
+            >
+            <div class="movie-card-overlay"></div>
+
+            {% if rev_count > 0 %}
+              <span class="movie-card-score {{ score_cls }} tabular" title="Average rating">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/>
+                </svg>
+                {{ "%.1f"|format(average) }}
+              </span>
             {% else %}
-                        <div class="content-section text-center p-5">
-                            <h3>No movies found 🎬</h3>
-                            <p class="text-muted">Try searching for another movie.</p>
-                        </div>
+              <span class="movie-card-score movie-card-score--none">No rating</span>
             {% endif %}
-        {%for page_num in movies.iter_pages(left_edge=1,right_edge=1,left_current=1,right_current=1)%}
-            {%if page_num%}
-                {%if movies.page== page_num%}
-                    <a class="btn btn-info mb-4" href="{{url_for('home',page=page_num,q=request.args.get('q',''))}}">{{page_num}}</a>
-                {%else%}
-                    <a class="btn btn-outline-info mb-4" href="{{url_for('home',page=page_num,q=request.args.get('q',''))}}">{{page_num}}</a>
-                {%endif%}
-            {%else%}
-                ...
-            {%endif%}
-        {%endfor%}
 
+            <span class="movie-card-year tabular">{{ movie.release_year }}</span>
+          </div>
+
+          <div class="movie-card-body">
+            <h2 class="movie-card-title">{{ movie.title }}</h2>
+
+            <div class="genre-list">
+              {% for g in clean_genres[:2] %}
+                <span class="badge badge-genre">{{ g }}</span>
+              {% endfor %}
+              {% if clean_genres|length > 2 %}
+                <span class="badge badge-muted">+{{ clean_genres|length - 2 }}</span>
+              {% endif %}
+            </div>
+
+            <p class="movie-card-desc">{{ movie.description }}</p>
+
+            <div class="movie-card-footer">
+              <span class="tabular">
+                {{ rev_count }} {{ 'review' if rev_count == 1 else 'reviews' }}
+              </span>
+              <span class="movie-card-cta">
+                Details
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12h14M13 5l7 7-7 7"/>
+                </svg>
+              </span>
+            </div>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+
+    {% if movies.pages > 1 %}
+      <nav class="pagination" aria-label="Movie pages">
+        {% if movies.has_prev %}
+          <a class="page-link" href="{{ url_for('home', page=movies.prev_num, q=request.args.get('q', '')) }}" aria-label="Previous page">&larr;</a>
+        {% endif %}
+        {% for page_num in movies.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+          {% if page_num %}
+            <a
+              class="page-link tabular {% if movies.page == page_num %}is-active{% endif %}"
+              href="{{ url_for('home', page=page_num, q=request.args.get('q', '')) }}"
+              {% if movies.page == page_num %}aria-current="page"{% endif %}
+            >{{ page_num }}</a>
+          {% else %}
+            <span class="page-ellipsis">&hellip;</span>
+          {% endif %}
+        {% endfor %}
+        {% if movies.has_next %}
+          <a class="page-link" href="{{ url_for('home', page=movies.next_num, q=request.args.get('q', '')) }}" aria-label="Next page">&rarr;</a>
+        {% endif %}
+      </nav>
+    {% endif %}
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-state-icon" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/>
+          <path d="m21 21-4.3-4.3"/>
+        </svg>
+      </div>
+      <h3>No movies found</h3>
+      <p>
+        {% if search %}
+          We couldn&rsquo;t find any titles matching &ldquo;{{ search }}&rdquo;. Try another keyword or browse the full catalog.
+        {% else %}
+          No movies have been added to the catalog yet.
+        {% endif %}
+      </p>
+      {% if search %}
+        <a href="{{ url_for('home') }}" class="btn btn-primary btn-pill">Browse All Movies</a>
+      {% elif current_user.is_authenticated %}
+        <a href="{{ url_for('add_movie') }}" class="btn btn-primary btn-pill">+ Add First Movie</a>
+      {% endif %}
+    </div>
+  {% endif %}
 {% endblock content %}

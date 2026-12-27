@@ -1,85 +1,69 @@
 {% extends "layout.html" %}
-{%block content%}
-        <div class="content-section">
-            <form method="post" action="" novalidate>
-                {{ form.hidden_tag()}}
-                <fieldset class="form-group">
-                    <legend class="border-bottom mb-4">Join Today</legend>
-                    <div class="form-group">
-                        {{ form.username.label(class="form-control-label")}}
-                       
+{% block content %}
+  <div class="auth-wrap">
+    <div class="auth-header">
+      <h1>Join ScoreVerse</h1>
+      <p>Create your account to publish reviews and build your film score history.</p>
+    </div>
 
-                        {%if form.username.errors%}
-                           {{form.username(class="form-control form-control-lg is-invalid")}}
-                        <div class="invalid-feedback">
-                            {% for error in form.username.errors%}
-                                <span>{{error}}</span>
-                            {%endfor%}
+    <div class="card">
+      <form method="post" action="" novalidate class="form-stack">
+        {{ form.hidden_tag() }}
 
-                        </div>
-                        {%else%}
-                             {{form.username(class="form-control form-control-lg")}}
-                        {%endif%}
-
-
-                    </div>
-                    <div class="form-group">
-                        {{ form.email.label(class="form-control-label")}}
-                        {%if form.email.errors%}
-                           {{form.email(class="form-control form-control-lg is-invalid")}}
-                        <div class="invalid-feedback">
-                            {% for error in form.email.errors%}
-                                <span>{{error}}</span>
-                            {%endfor%}
-
-                        </div>
-                        {%else%}
-                             {{form.email(class="form-control form-control-lg")}}
-                        {%endif%}
-
-                    </div>
-                    <div class="form-group">
-                        {{ form.password.label(class="form-control-label")}}
-                        {%if form.password.errors%}
-                           {{form.password(class="form-control form-control-lg is-invalid")}}
-                        <div class="invalid-feedback">
-                            {% for error in form.password.errors%}
-                                <span>{{error}}</span>
-                            {%endfor%}
-
-                        </div>
-                        {%else%}
-                             {{form.password(class="form-control form-control-lg")}}
-                        {%endif%}
-
-                    </div>
-                    <div class="form-group">
-                        {{ form.confirm_password.label(class="form-control-label")}}
-                        {%if form.confirm_password.errors%}
-                           {{form.confirm_password(class="form-control form-control-lg is-invalid")}}
-                        <div class="invalid-feedback">
-                            {% for error in form.confirm_password.errors%}
-                                <span>{{error}}</span>
-                            {%endfor%}
-
-                        </div>
-                        {%else%}
-                             {{form.confirm_password(class="form-control form-control-lg")}}
-                        {%endif%}
-
-                    </div>
-                    
-                </fieldset>
-                    <div class="form-group mt-3">
-                        {{form.submit(class="btn btn-outline-info")}}
-
-                    </div>                
-            </form>
-
+        <div class="form-group">
+          {{ form.username.label(class="form-label") }}
+          {% if form.username.errors %}
+            {{ form.username(class="form-control is-invalid", placeholder="Choose a username", autocomplete="username") }}
+            {% for error in form.username.errors %}
+              <span class="form-error">{{ error }}</span>
+            {% endfor %}
+          {% else %}
+            {{ form.username(class="form-control", placeholder="Choose a username", autocomplete="username") }}
+          {% endif %}
         </div>
-        <div class="border-top pt-3">
-            <small class="text-muted">
-                Already Have An Account? <a class="ml-2" href="{{url_for('login')}}">Sign In</a>
-            </small>
+
+        <div class="form-group">
+          {{ form.email.label(class="form-label") }}
+          {% if form.email.errors %}
+            {{ form.email(class="form-control is-invalid", placeholder="you@example.com", autocomplete="email") }}
+            {% for error in form.email.errors %}
+              <span class="form-error">{{ error }}</span>
+            {% endfor %}
+          {% else %}
+            {{ form.email(class="form-control", placeholder="you@example.com", autocomplete="email") }}
+          {% endif %}
         </div>
-{%endblock content%}
+
+        <div class="form-group">
+          {{ form.password.label(class="form-label") }}
+          {% if form.password.errors %}
+            {{ form.password(class="form-control is-invalid", placeholder="Create a password", autocomplete="new-password") }}
+            {% for error in form.password.errors %}
+              <span class="form-error">{{ error }}</span>
+            {% endfor %}
+          {% else %}
+            {{ form.password(class="form-control", placeholder="Create a password", autocomplete="new-password") }}
+          {% endif %}
+        </div>
+
+        <div class="form-group">
+          {{ form.confirm_password.label(class="form-label") }}
+          {% if form.confirm_password.errors %}
+            {{ form.confirm_password(class="form-control is-invalid", placeholder="Confirm your password", autocomplete="new-password") }}
+            {% for error in form.confirm_password.errors %}
+              <span class="form-error">{{ error }}</span>
+            {% endfor %}
+          {% else %}
+            {{ form.confirm_password(class="form-control", placeholder="Confirm your password", autocomplete="new-password") }}
+          {% endif %}
+        </div>
+
+        {{ form.submit(class="btn btn-primary btn-lg btn-pill btn-block") }}
+      </form>
+    </div>
+
+    <p class="auth-footer">
+      Already have an account? <a href="{{ url_for('login') }}" style="font-weight: 600;">Sign in</a>
+    </p>
+  </div>
+{% endblock content %}
